@@ -1,6 +1,10 @@
 require("dotenv").config();
 const { globSync } = require("glob");
 
+const RTL_LANGUAGES = [
+  "ar", "arc", "ckb", "dv", "fa", "he", "iw", "ks", "ps", "sd", "ug", "ur", "yi",
+];
+
 module.exports = async (data) => {
   let baseUrl = process.env.SITE_BASE_URL || "";
   if (baseUrl && !baseUrl.startsWith("http")) {
@@ -33,6 +37,15 @@ module.exports = async (data) => {
   if (themeStyle) {
     themeStyle = themeStyle.split("site")[1];
   }
+
+  const mainLanguage = process.env.SITE_MAIN_LANGUAGE || "en";
+  // Follows the main language unless SITE_TEXT_DIRECTION is "ltr" or "rtl".
+  let textDirection = (process.env.SITE_TEXT_DIRECTION || "").trim().toLowerCase();
+  if (textDirection !== "ltr" && textDirection !== "rtl") {
+    const language = mainLanguage.trim().toLowerCase().split(/[-_]/)[0];
+    textDirection = RTL_LANGUAGES.includes(language) ? "rtl" : "ltr";
+  }
+
   let bodyClasses = [];
   let noteIconsSettings = {
     filetree: false,
@@ -118,7 +131,8 @@ module.exports = async (data) => {
     siteName: process.env.SITE_NAME_HEADER || "Digital Garden",
     siteLogoPath: logoPath,
     logoHeight,
-    mainLanguage: process.env.SITE_MAIN_LANGUAGE || "en",
+    mainLanguage,
+    textDirection,
     siteBaseUrl: baseUrl,
     styleSettingsCss,
     uiStrings,

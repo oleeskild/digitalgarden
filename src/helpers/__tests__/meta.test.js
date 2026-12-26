@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from "vitest";
 import { createRequire } from "module";
 
 // Issue #416: on Windows, glob returns backslash-separated paths unless
@@ -47,5 +47,38 @@ describe("meta.js on Windows-style glob output", () => {
 
 	it("builds a forward-slash theme stylesheet path", () => {
 		expect(meta.themeStyle).toBe("/styles/_theme.abcd1234.css");
+	});
+});
+
+describe("meta.textDirection", () => {
+	const textDirection = async (language, direction) => {
+		vi.stubEnv("SITE_MAIN_LANGUAGE", language);
+		vi.stubEnv("SITE_TEXT_DIRECTION", direction);
+		return (await require(metaId)({})).textDirection;
+	};
+
+	afterEach(() => vi.unstubAllEnvs());
+
+	it.each(["ar", "he", "fa", "fa-IR", "FA", "ur_PK"])(
+		"is rtl for the main language %s",
+		async (language) => {
+			expect(await textDirection(language, "")).toBe("rtl");
+		},
+	);
+
+	it.each(["en", "tr", "far", ""])(
+		"is ltr for the main language '%s'",
+		async (language) => {
+			expect(await textDirection(language, "")).toBe("ltr");
+		},
+	);
+
+	it("follows SITE_TEXT_DIRECTION over the main language", async () => {
+		expect(await textDirection("fa", "ltr")).toBe("ltr");
+		expect(await textDirection("az", "rtl")).toBe("rtl");
+	});
+
+	it("ignores any other SITE_TEXT_DIRECTION", async () => {
+		expect(await textDirection("fa", "auto")).toBe("rtl");
 	});
 });
