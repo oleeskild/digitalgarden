@@ -1834,6 +1834,8 @@ div.dataview-error-box {
 
 .canvas {
     position: absolute;
+    // Transforms are measured from the left edge, on right-to-left pages too.
+    left: 0;
     transform-origin: 0 0;
     will-change: transform;
     z-index: 1;
@@ -1860,6 +1862,7 @@ div.dataview-error-box {
 
 .canvas-node {
     position: absolute;
+    left: 0;
     border-radius: 4px;
     background: var(--background-primary);
     border: 1px solid var(--background-modifier-border);
