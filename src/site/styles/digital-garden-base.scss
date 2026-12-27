@@ -872,6 +872,12 @@ body:has(.forestry-fixed-ui[data-fixed-position="bottom-right"]) .floating-actio
         justify-content: flex-start;
     }
 
+    // The sidebar is wider than its wrapper here. On right-to-left pages
+    // that part would be cut off at the left edge of the window.
+    [dir="rtl"] .filetree-sidebar {
+        box-sizing: border-box;
+    }
+
     .content {
         margin-left: calc(var(--dg-filetree-width) + 20px);
         margin-right: auto;
@@ -2023,4 +2029,11 @@ div.dataview-error-box {
     p {
         margin: 0;
     }
+}
+
+// Code reads left to right on right-to-left pages too.
+pre,
+code {
+    direction: ltr;
+    unicode-bidi: isolate;
 }
