@@ -16,7 +16,7 @@
     {
       "key": "showCreated",
       "name": "Show created timestamp",
-      "description": "Show the note's created date.",
+      "description": "To publish the creation date, enable Created date under Site → Note display → Dates (Manage appearance in older versions), then republish the note. When Timestamps is enabled, this saved switch overrides the site setting for display.",
       "type": "boolean",
       "default": false,
       "env": "SHOW_CREATED_TIMESTAMP"
@@ -24,7 +24,7 @@
     {
       "key": "showUpdated",
       "name": "Show updated timestamp",
-      "description": "Show the note's updated date.",
+      "description": "To publish the update date, enable Updated date under Site → Note display → Dates (Manage appearance in older versions), then republish the note. When Timestamps is enabled, this saved switch overrides the site setting for display.",
       "type": "boolean",
       "default": false,
       "env": "SHOW_UPDATED_TIMESTAMP"
@@ -49,7 +49,7 @@
     {
       "key": "timestampFormat",
       "name": "Timestamp format",
-      "description": "Luxon format string for values with a time component. Tokens are case-sensitive: use yyyy for the year, not YYYY.",
+      "description": "Luxon format for dates with a time. When Timestamps is enabled, the saved format here takes precedence over Date format in the site settings. Use yyyy for the year, as tokens are case-sensitive.",
       "type": "text",
       "default": "MMM dd, yyyy h:mm a",
       "env": "TIMESTAMP_FORMAT"
