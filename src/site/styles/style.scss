@@ -217,7 +217,7 @@ hr {
 
 ul,
 ol {
-    padding-left: 1.5em;
+    padding-inline-start: 1.5em;
 }
 
 li::marker {
@@ -263,8 +263,9 @@ button:hover {
 
 blockquote {
     margin: 1.5em 0;
-    padding: 0.1em 0 0.1em 1.25em;
-    border-left: 3px solid var(--interactive-accent);
+    padding: 0.1em 0;
+    padding-inline-start: 1.25em;
+    border-inline-start: 3px solid var(--interactive-accent);
     color: var(--text-muted);
     font-style: italic;
 }
@@ -308,7 +309,7 @@ table {
 th,
 td {
     padding: 0.55em 1em;
-    text-align: left;
+    text-align: start;
     border-bottom: 1px solid var(--background-modifier-border);
 }
 
@@ -497,11 +498,14 @@ a.tag:hover {
 .callout-fold {
     display: flex;
     align-items: center;
-    padding-right: 8px;
+    padding-inline-end: 8px;
 }
 .callout-fold .svg-icon {
     transition: transform 100ms ease-in-out;
 }
 .callout.is-collapsed .callout-fold .svg-icon {
     transform: rotate(-90deg);
+}
+.callout.is-collapsed .callout-fold .svg-icon:dir(rtl) {
+    transform: rotate(90deg);
 }

@@ -11772,13 +11772,6 @@ a.mobile-tap {
 .external-link.mobile-tap {
   opacity: 0.5;
 }
-@supports selector(:dir(rtl)) {
-  :dir(rtl) .external-link {
-    background-position: center left;
-    background-image: linear-gradient(transparent, transparent), url(public/images/2308ab1944a6bfa5c5b8.svg);
-    background-repeat: no-repeat;
-  }
-}
 .metadata-property-value .internal-link,
 .markdown-rendered .internal-link {
   cursor: var(--cursor-link);
