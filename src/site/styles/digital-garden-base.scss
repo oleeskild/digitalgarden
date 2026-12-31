@@ -202,13 +202,15 @@ img {
 .content.canvas-page {
     max-width: none;
     min-height: 100vh;
-    // Fill space between filetree and edge
-    margin-inline-start: calc(var(--dg-filetree-min-width) + var(--dg-filetree-gap));
-    margin-inline-end: 0;
+    // Fill space between filetree and edge. Follows the page and not the text,
+    // like the .content margin above.
+    margin-left: calc(var(--dg-filetree-width) + 20px);
+    margin-right: 0;
     padding-top: 0;
 
-    @media (max-width: 1000px) {
-        margin-inline-start: 20px;
+    :where([dir="rtl"]) & {
+        margin-left: 0;
+        margin-right: calc(var(--dg-filetree-width) + 20px);
     }
 
     // Title hovers over canvas
@@ -281,8 +283,12 @@ img {
 }
 
 // Canvas page without filetree
-body:not(:has(.filetree)) .content.canvas-page {
-    margin-inline-start: 20px;
+body:not(:has(.filetree-wrapper)) .content.canvas-page {
+    margin-left: 20px;
+
+    :where([dir="rtl"]) & {
+        margin-right: 20px;
+    }
 }
 
 // Remove body padding for canvas pages
@@ -298,6 +304,11 @@ body:has(.content.canvas-page) .filetree-wrapper {
     height: 100vh;
     width: var(--dg-filetree-width);
     justify-content: flex-start;
+
+    // Keep the padding inside the wrapper, or the tree covers the canvas
+    .filetree-sidebar {
+        box-sizing: border-box;
+    }
 }
 
 
@@ -785,6 +796,7 @@ body:has(.forestry-fixed-ui[data-fixed-position="bottom-right"]) .floating-actio
     }
 
     .sidebar-container {
+        box-sizing: border-box;
         flex-direction: column;
         gap: 24px;
         height: auto;
@@ -917,8 +929,12 @@ body:has(.forestry-fixed-ui[data-fixed-position="bottom-right"]) .floating-actio
 
     .content.canvas-page {
         max-width: none;
-        margin-inline-start: calc(var(--dg-filetree-width) + 20px);
-        margin-inline-end: 20px;
+        margin-right: 20px;
+
+        :where([dir="rtl"]) & {
+            margin-left: 20px;
+            margin-right: calc(var(--dg-filetree-width) + 20px);
+        }
     }
 }
 
@@ -969,11 +985,9 @@ body.has-navbar .content {
     justify-content: space-between;
     align-items: center;
 
-    // The padding makes the navbar wider than the page. Right-to-left pages
-    // keep it inside, so the buttons at its end are not cut off.
-    [dir="rtl"] & {
-        box-sizing: border-box;
-    }
+    // Keep the padding inside the page width, so the buttons at the end are
+    // not cut off.
+    box-sizing: border-box;
 
     @media (max-width: 800px) {
         h1 {
