@@ -11,7 +11,7 @@
   th, td {
     padding: 0.5em 0.75em;
     border: 1px solid var(--background-modifier-border, #ddd);
-    text-align: left;
+    text-align: start;
     vertical-align: top;
   }
 
@@ -111,7 +111,7 @@
 
 .obsidian-base-list {
   list-style: disc;
-  padding-left: 1.5em;
+  padding-inline-start: 1.5em;
   margin: 1em 0;
   li { padding: 0.25em 0; }
 }
@@ -129,7 +129,7 @@
   padding: 0.4em 0;
   margin-bottom: 0.25em;
   border-bottom: 1px solid var(--background-modifier-border, #ddd);
-  text-align: left;
+  text-align: start;
 }
 
 .obsidian-bases-view-selector {
@@ -192,7 +192,7 @@ button.obsidian-bases-active-view.obsidian-bases-active-view {
 .obsidian-bases-dropdown {
   position: absolute;
   top: calc(100% + 4px);
-  left: 0;
+  inset-inline-start: 0;
   z-index: 100;
   min-width: 180px;
   padding: 0.35em;
@@ -200,7 +200,7 @@ button.obsidian-bases-active-view.obsidian-bases-active-view {
   border: 1px solid var(--background-modifier-border, #ddd);
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-  text-align: left;
+  text-align: start;
 }
 
 button.obsidian-bases-dropdown-item.obsidian-bases-dropdown-item {
@@ -217,7 +217,7 @@ button.obsidian-bases-dropdown-item.obsidian-bases-dropdown-item {
   font-size: 0.9em;
   color: var(--text-normal, #333);
   border-radius: 4px;
-  text-align: left;
+  text-align: start;
   transition: background-color 0.1s;
   -webkit-appearance: none;
   appearance: none;

@@ -147,6 +147,13 @@ body {
     --graph-muted: var(--dg-graph-node-color-muted);
 }
 
+// Padding and margin values with a different left and right, mirrored.
+// :where() keeps the specificity of the defaults, so custom-style.scss still wins.
+:where([dir="rtl"]) body {
+    --dg-notelink-padding: 4px 12px 4px 8px;
+    --dg-folder-margin: 4px 2px 4px 0;
+}
+
 .markdown-preview-view {
     height: fit-content;
 }
@@ -157,17 +164,20 @@ img {
 
 .content {
     max-width: var(--dg-content-max-width);
-    // Dynamic left margin with three constraints:
+    // Dynamic margin on the filetree side with three constraints:
     // 1. Never overlap filetree (minimum)
     // 2. Try to center in viewport
-    // 3. But shift left if needed to leave room for sidebar
-    margin-left: max(
+    // 3. But shift towards the filetree if needed to leave room for sidebar
+    $filetree-side: max(
         calc(var(--dg-filetree-min-width) + var(--dg-filetree-gap)),
         min(
             calc((100vw - var(--dg-content-max-width)) / 2),
             calc(100vw - var(--dg-content-max-width) - var(--dg-sidebar-max-width) - var(--dg-sidebar-gap) - 20px)
         )
     );
+    // Follows the page and not the text: some gardens only set
+    // `direction: rtl` on .content, and their filetree is on the left.
+    margin-left: $filetree-side;
     margin-right: auto;
     font-size: var(--dg-content-font-size);
     line-height: var(--dg-content-line-height);
@@ -176,6 +186,11 @@ img {
     padding-bottom: 60px;
     position: relative;
     color: var(--text-normal);
+
+    :where([dir="rtl"]) & {
+        margin-left: auto;
+        margin-right: $filetree-side;
+    }
 
     @media (max-width: 800px) {
         margin-top: 0;
@@ -188,12 +203,12 @@ img {
     max-width: none;
     min-height: 100vh;
     // Fill space between filetree and edge
-    margin-left: calc(var(--dg-filetree-min-width) + var(--dg-filetree-gap));
-    margin-right: 0;
+    margin-inline-start: calc(var(--dg-filetree-min-width) + var(--dg-filetree-gap));
+    margin-inline-end: 0;
     padding-top: 0;
 
     @media (max-width: 1000px) {
-        margin-left: 20px;
+        margin-inline-start: 20px;
     }
 
     // Title hovers over canvas
@@ -267,7 +282,7 @@ img {
 
 // Canvas page without filetree
 body:not(:has(.filetree)) .content.canvas-page {
-    margin-left: 20px;
+    margin-inline-start: 20px;
 }
 
 // Remove body padding for canvas pages
@@ -275,10 +290,10 @@ body:has(.content.canvas-page) {
     padding: 0;
 }
 
-// Filetree stays at left edge for canvas pages
+// Filetree stays at its edge for canvas pages
 body:has(.content.canvas-page) .filetree-wrapper {
     position: fixed;
-    left: 0;
+    inset-inline-start: 0;
     top: 0;
     height: 100vh;
     width: var(--dg-filetree-width);
@@ -294,6 +309,12 @@ body:has(.content.canvas-page) .filetree-wrapper {
     padding-right: var(--dg-external-link-padding);
     background-position-y: 4px;
     cursor: pointer;
+
+    &:where(:dir(rtl)) {
+        padding-right: 0;
+        padding-left: var(--dg-external-link-padding);
+        background-position-x: left;
+    }
 }
 
 
@@ -304,7 +325,7 @@ body:has(.content.canvas-page) .filetree-wrapper {
 }
 
 .markdown-embed {
-    padding-left: 5px;
+    padding-inline-start: 5px;
 }
 
 div.transclusion {
@@ -336,16 +357,16 @@ div.transclusion {
 
 ul.task-list {
     list-style: none;
-    padding-left: 15px;
+    padding-inline-start: 15px;
 }
 
 .sidebar {
     position: fixed !important;
     top: var(--dg-sidebar-top);
 
-    // Position after content: follows content's right edge + gap
-    // Content margin-left already accounts for sidebar, so this won't overlap
-    left: calc(
+    // Position after content: follows content's end edge + gap
+    // Content margin already accounts for sidebar, so this won't overlap
+    inset-inline-start: calc(
         max(
             calc(var(--dg-filetree-min-width) + var(--dg-filetree-gap)),
             min(
@@ -371,15 +392,15 @@ ul.task-list {
         }
 
         #graph-fs-btn {
-            margin-right: 0;
+            margin-inline-end: 0;
         }
     }
 }
 
 // Sidebar floats over canvas with card-like appearance
 body:has(.content.canvas-page) .sidebar {
-    left: auto;
-    right: 20px;
+    inset-inline-start: auto;
+    inset-inline-end: 20px;
     top: calc(var(--dg-navbar-height) + 20px);
     height: auto;
     max-height: calc(100vh - var(--dg-navbar-height) - 40px);
@@ -397,7 +418,7 @@ body:has(.content.canvas-page) .sidebar {
 }
 
 .sidebar-container {
-    padding-right: var(--dg-sidebar-container-padding);
+    padding-inline-end: var(--dg-sidebar-container-padding);
     width: 100%;
     overflow-y: auto;
     display: flex;
@@ -411,7 +432,7 @@ body:has(.content.canvas-page) .sidebar {
 
     ol {
         list-style: none;
-        padding-left: 0;
+        padding-inline-start: 0;
         margin: 0;
     }
 }
@@ -427,8 +448,8 @@ body:has(.content.canvas-page) .sidebar {
         padding-inline-start: var(--dg-toc-indent) !important;
         margin-top: 0 !important;
         margin-bottom: 0 !important;
-        margin-left: 0;
-        border-left: none;
+        margin-inline-start: 0;
+        border-inline-start: none;
     }
     // First level - no indent (plugin outputs nav.toc > ol)
     nav > ol, nav > ul,
@@ -474,7 +495,7 @@ body:has(.content.canvas-page) .sidebar {
 .backlinks {
     flex: 1;
     margin-top: var(--dg-backlinks-margin-top);
-    padding-left: 5px;
+    padding-inline-start: 5px;
 
     .backlink-title {
         margin: 0 0 10px 0;
@@ -514,7 +535,7 @@ body:has(.content.canvas-page) .sidebar {
     }
 
     .backlink {
-        margin-left: 5px;
+        margin-inline-start: 5px;
     }
 }
 
@@ -550,13 +571,14 @@ body:has(.content.canvas-page) .sidebar {
     }
 }
 
-// Floating action stack: fixed to the bottom-right corner and filled from the
-// corner upward (column-reverse). Core renders the page panel toggle here and
-// plugins add to it through the floating.bottomRight slot. The container
-// ignores pointer events so an empty stack never blocks the page beneath it.
+// Floating action stack: fixed to the bottom-right corner (bottom-left on
+// right-to-left pages) and filled from the corner upward (column-reverse).
+// Core renders the page panel toggle here and plugins add to it through the
+// floating.bottomRight slot. The container ignores pointer events so an empty
+// stack never blocks the page beneath it.
 .floating-actions {
     position: fixed;
-    right: 1rem;
+    inset-inline-end: 1rem;
     bottom: calc(1rem + env(safe-area-inset-bottom));
     z-index: 19;
     display: flex;
@@ -634,7 +656,8 @@ body:has(.forestry-fixed-ui[data-fixed-position="bottom-right"]) .floating-actio
         justify-content: center;
         width: var(--dg-search-btn-height);
         height: var(--dg-search-btn-height);
-        margin: 10px 20px 10px 0;
+        margin: 10px 0;
+        margin-inline-end: 20px;
         padding: 0;
         border-radius: var(--dg-search-btn-radius);
         border: 1px solid var(--background-modifier-border, rgba(255,255,255,0.1));
@@ -650,13 +673,17 @@ body:has(.forestry-fixed-ui[data-fixed-position="bottom-right"]) .floating-actio
         svg {
             width: 18px;
             height: 18px;
+
+            &:dir(rtl) {
+                transform: scaleX(-1);
+            }
         }
     }
 
     // The search button in the navbar carries its own outer margin; pull the
     // two actions together when both are present.
     .navbar .navbar-actions .search-button {
-        margin-right: 8px;
+        margin-inline-end: 8px;
     }
 
     .page-panel-backdrop {
@@ -737,7 +764,7 @@ body:has(.forestry-fixed-ui[data-fixed-position="bottom-right"]) .floating-actio
 
     .page-panel-close {
         position: absolute;
-        right: 12px;
+        inset-inline-end: 12px;
         top: 6px;
         width: 32px;
         height: 32px;
@@ -778,7 +805,7 @@ body:has(.forestry-fixed-ui[data-fixed-position="bottom-right"]) .floating-actio
         order: -1;
         max-width: none;
         margin-top: 0;
-        padding-left: 0;
+        padding-inline-start: 0;
     }
 
     .toc-container {
@@ -798,16 +825,16 @@ body:has(.forestry-fixed-ui[data-fixed-position="bottom-right"]) .floating-actio
     }
 }
 
-// Wrapper that extends to left edge with background color
+// Wrapper that extends to the page edge with background color
 .filetree-wrapper {
     position: fixed;
-    left: 0;
+    inset-inline-start: 0;
     top: 0;
     height: 100%;
     background-color: var(--background-secondary);
     z-index: 10;
-    // Width: space from left edge to content (minus gap)
-    // Tracks the same max() logic as .content margin-left
+    // Width: space from the page edge to content (minus gap)
+    // Tracks the same max() logic as the .content margin
     width: calc(
         max(
             calc((100vw - var(--dg-content-max-width)) / 2),
@@ -850,7 +877,7 @@ body:has(.forestry-fixed-ui[data-fixed-position="bottom-right"]) .floating-actio
     }
     @media (max-width: 1400px) {
         .search-button {
-            margin-right: 10px;
+            margin-inline-end: 10px;
         }
     }
     @media (max-width: 800px) {
@@ -872,8 +899,7 @@ body:has(.forestry-fixed-ui[data-fixed-position="bottom-right"]) .floating-actio
         justify-content: flex-start;
     }
 
-    // The sidebar is wider than its wrapper here. On right-to-left pages
-    // that part would be cut off at the left edge of the window.
+    // The sidebar is wider than its wrapper here. Right-to-left pages keep it inside.
     [dir="rtl"] .filetree-sidebar {
         box-sizing: border-box;
     }
@@ -882,12 +908,17 @@ body:has(.forestry-fixed-ui[data-fixed-position="bottom-right"]) .floating-actio
         margin-left: calc(var(--dg-filetree-width) + 20px);
         margin-right: auto;
         max-width: calc(100vw - var(--dg-filetree-width) - 50px);
+
+        :where([dir="rtl"]) & {
+            margin-left: auto;
+            margin-right: calc(var(--dg-filetree-width) + 20px);
+        }
     }
 
     .content.canvas-page {
         max-width: none;
-        margin-left: calc(var(--dg-filetree-width) + 20px);
-        margin-right: 20px;
+        margin-inline-start: calc(var(--dg-filetree-width) + 20px);
+        margin-inline-end: 20px;
     }
 }
 
@@ -933,10 +964,16 @@ body.has-navbar .content {
     left: 0;
     right: 0;
     z-index: 3;
-    padding-left: var(--file-margins);
+    padding-inline-start: var(--file-margins);
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    // The padding makes the navbar wider than the page. Right-to-left pages
+    // keep it inside, so the buttons at its end are not cut off.
+    [dir="rtl"] & {
+        box-sizing: border-box;
+    }
 
     @media (max-width: 800px) {
         h1 {
@@ -972,7 +1009,7 @@ body.has-navbar .content {
     }
 
     .search-button {
-        margin-right: var(--dg-navbar-search-margin);
+        margin-inline-end: var(--dg-navbar-search-margin);
         @media (max-width: 800px) {
             min-width: var(--dg-navbar-search-min-width);
             margin: 10px 25px 10px 25px;
@@ -994,8 +1031,8 @@ body.has-navbar .content {
     display: flex;
     align-items: center;
     font-size: var(--dg-notelink-size);
-    border-left: var(--dg-notelink-border-width) solid transparent;
-    margin-left: -1px;
+    border-inline-start: var(--dg-notelink-border-width) solid transparent;
+    margin-inline-start: -1px;
 
     a {
         &:hover {
@@ -1022,35 +1059,39 @@ body.has-navbar .content {
         height: var(--dg-folder-icon-size);
         opacity: 0.5;
     }
+
+    .lucide-chevron-right:dir(rtl) {
+        transform: scaleX(-1);
+    }
 }
 
 .inner-folder {
     padding: var(--dg-inner-folder-padding);
-    margin-left: var(--dg-inner-folder-margin);
+    margin-inline-start: var(--dg-inner-folder-margin);
 }
 
 // Depth lines on filelist containers (step > 0)
 .filelist {
     // Fallback for older browsers
-    border-left: 1px solid rgba(128, 128, 128, 0.4);
+    border-inline-start: 1px solid rgba(128, 128, 128, 0.4);
     @supports (background: color-mix(in srgb, red 50%, blue)) {
-        border-left: 1px solid color-mix(in srgb, var(--text-muted) 40%, transparent);
+        border-inline-start: 1px solid color-mix(in srgb, var(--text-muted) 40%, transparent);
     }
-    margin-left: var(--dg-filelist-margin);
+    margin-inline-start: var(--dg-filelist-margin);
 }
 
 .filename {
-    margin-left: 0;
+    margin-inline-start: 0;
 }
 
 // Root level notes (direct children of .folder, not inside .filelist)
 .folder > div:not(.filelist) > .notelink {
-    margin-left: 22px;
-    border-left: none;
+    margin-inline-start: 22px;
+    border-inline-start: none;
 }
 
 .notelink.active-note {
-    border-left-color: var(--text-accent);
+    border-inline-start-color: var(--text-accent);
 
     .filename {
         color: var(--text-normal) !important;
@@ -1136,8 +1177,8 @@ body.has-navbar .content {
 .search-results-panel {
     width: var(--dg-search-results-width);
     overflow-y: auto;
-    padding-right: 12px;
-    border-right: 1px solid var(--dg-search-divider-color);
+    padding-inline-end: 12px;
+    border-inline-end: 1px solid var(--dg-search-divider-color);
     flex-shrink: 0;
     max-height: var(--dg-search-results-max-height);
 }
@@ -1145,8 +1186,8 @@ body.has-navbar .content {
 /* When no results yet, results panel takes full width */
 .search-layout.no-preview .search-results-panel {
     width: 100%;
-    border-right: none;
-    padding-right: 0;
+    border-inline-end: none;
+    padding-inline-end: 0;
 }
 
 .search-layout.no-preview .search-preview-panel {
@@ -1157,7 +1198,7 @@ body.has-navbar .content {
 .search-preview-panel {
     width: var(--dg-search-preview-width);
     overflow-y: auto;
-    padding-left: 16px;
+    padding-inline-start: 16px;
     flex-grow: 1;
     max-height: var(--dg-search-results-max-height);
 }
@@ -1253,7 +1294,7 @@ body.has-navbar .content {
         }
 
         ul, ol {
-            padding-left: 1.5em;
+            padding-inline-start: 1.5em;
             margin: 0.5em 0;
         }
     }
@@ -1373,8 +1414,8 @@ body.has-navbar .content {
 
     .search-results-panel {
         width: 100%;
-        border-right: none;
-        padding-right: 0;
+        border-inline-end: none;
+        padding-inline-end: 0;
     }
 
     .search-box {
@@ -1429,6 +1470,7 @@ body.has-navbar .content {
     }
 
     .search-keys {
+        direction: ltr;
         font-size: 0.7rem;
         padding: 2px 6px;
         border-radius: 4px;
@@ -1473,6 +1515,10 @@ body.has-navbar .content {
 
     .callout-fold .lucide {
         transform: rotate(-90deg);
+
+        &:dir(rtl) {
+            transform: rotate(90deg);
+        }
     }
 }
 
@@ -1529,7 +1575,7 @@ body.has-navbar .content {
     #full-graph-close {
         position: absolute;
         top: 20px;
-        right: 20px;
+        inset-inline-end: 20px;
         cursor: pointer;
         z-index: 10;
         color: var(--text-muted);
@@ -1541,7 +1587,7 @@ body.has-navbar .content {
 }
 
 #graph-full-btn {
-    margin-right: 10px;
+    margin-inline-end: 10px;
 }
 
 #full-graph.show {
@@ -1594,7 +1640,7 @@ body.has-navbar .content {
         display: flex;
         gap: 6px;
         align-items: center;
-        margin-left: auto;
+        margin-inline-start: auto;
 
         span {
             display: flex;
@@ -1691,7 +1737,7 @@ body.backlinks-note-icon .backlink[data-note-icon="3"]::before {
 .table-view-table > thead > tr, .table-view-table > tbody > tr {
     margin-top: 1em;
     margin-bottom: 1em;
-    text-align: left;
+    text-align: start;
 }
 
 .table-view-table > tbody > tr:hover {
@@ -1710,7 +1756,7 @@ body.backlinks-note-icon .backlink[data-note-icon="3"]::before {
 }
 
 .table-view-table > tbody > tr > td {
-    text-align: left;
+    text-align: start;
     border: none;
     font-weight: 400;
     max-width: 100%;
@@ -1734,7 +1780,7 @@ body.backlinks-note-icon .backlink[data-note-icon="3"]::before {
 
 /** Generic grouping styling. */
 .dataview.result-group {
-    padding-left: 8px;
+    padding-inline-start: 8px;
 }
 
 /*******************/
@@ -1779,6 +1825,10 @@ body.backlinks-note-icon .backlink[data-note-icon="3"]::before {
     background-color: var(--text-selection);
     box-shadow: -40px 0 0 var(--text-selection);
     cursor: pointer;
+
+    &:dir(rtl) {
+        box-shadow: 40px 0 0 var(--text-selection);
+    }
 }
 
 /*****************/
@@ -1806,7 +1856,7 @@ div.dataview-error-box {
 .dataview.small-text {
     font-size: smaller;
     color: var(--text-muted);
-    margin-left: 3px;
+    margin-inline-start: 3px;
 }
 
 .dataview.small-text::before {
@@ -1996,7 +2046,7 @@ div.dataview-error-box {
     background: var(--background-secondary);
     border-radius: 4px;
     border: 1px solid var(--background-modifier-border);
-    margin-right: 4px;
+    margin-inline-end: 4px;
 }
 
 @import "obsidian-bases";
@@ -2010,7 +2060,7 @@ div.dataview-error-box {
 .dg-fallback-index-list {
     columns: 2 18rem;
     column-gap: 2rem;
-    padding-left: 1.2rem;
+    padding-inline-start: 1.2rem;
 
     li {
         break-inside: avoid;

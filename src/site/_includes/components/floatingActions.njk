@@ -1,6 +1,6 @@
 {#
-  Fixed stack of floating actions in the bottom-right corner. It fills from
-  the corner upward: the core page panel toggle sits nearest the corner and
+  Fixed stack of floating actions in the bottom-right corner (bottom-left on
+  right-to-left pages). It fills from the corner upward: the core page panel toggle sits nearest the corner and
   anything plugins render into the floating.bottomRight slot stacks above it.
   Each slot template should render a single element; it becomes a flex item.
   The toggle is hidden by CSS on desktop and on pages without a sidebar.
